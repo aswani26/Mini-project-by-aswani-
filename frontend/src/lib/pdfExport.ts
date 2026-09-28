@@ -11,12 +11,19 @@ export function generateSafePdfFileName(
   caseId: string = "REPORT"
 ): string {
   const cleanType = (type || "CASE").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-  const cleanId = (caseId || "REPORT")
+  let cleanId = (caseId || "REPORT")
     .trim()
     .replace(/[\/\\]+/g, "-") // Convert slashes to hyphens
     .replace(/[^a-zA-Z0-9_\-\.]/g, "_") // Replace spaces/special chars with underscore
     .replace(/_+/g, "_")
     .replace(/-+/g, "-");
+
+  // Remove conflicting opposite prefix if present
+  if (cleanType === "FIR" && (cleanId.toUpperCase().startsWith("CSR_") || cleanId.toUpperCase().startsWith("CSR-"))) {
+    cleanId = cleanId.substring(4);
+  } else if (cleanType === "CSR" && (cleanId.toUpperCase().startsWith("FIR_") || cleanId.toUpperCase().startsWith("FIR-"))) {
+    cleanId = cleanId.substring(4);
+  }
 
   // Prevent duplicate prefixes like "FIR_FIR-..."
   if (cleanId.toUpperCase().startsWith(cleanType + "-") || cleanId.toUpperCase().startsWith(cleanType + "_")) {
@@ -47,7 +54,7 @@ export async function exportCaseToPDF(
   let incident: Partial<Incident> | undefined;
 
   if (target) {
-    if ("status" in target || "investigationTimeline" in target || "category" in target) {
+    if ("type" in target || "status" in target || "investigationTimeline" in target) {
       complaint = target as Complaint;
     }
     if ("firNumber" in target) {
@@ -56,27 +63,61 @@ export async function exportCaseToPDF(
   }
 
   if (secondary) {
-    if ("status" in secondary || "investigationTimeline" in secondary) {
+    if ("type" in secondary || "status" in secondary || "investigationTimeline" in secondary) {
       complaint = secondary as Complaint;
     } else if ("firNumber" in secondary && !incident) {
       incident = secondary as Incident;
-    } else if ("phone" in secondary || "address" in secondary) {
+    } else if ("phone" in secondary || "address" in secondary || "name" in secondary) {
       if (!complainantProfile) complainantProfile = secondary as UserProfile;
     }
   }
 
   // Determine Case Type: "CSR" or "FIR"
-  const rawType = (complaint?.type || (incident?.category && incident.category.includes("CSR")) ? "CSR" : "FIR").toUpperCase();
-  const caseType = rawType === "CSR" ? "CSR" : "FIR";
+  let caseType: "CSR" | "FIR" = "FIR";
 
-  // Calculate official reference / display ID (e.g., "23/09 csr" or "FIR-2026-A8F2-9012")
+  // 1. Inspect explicit type properties first
+  const rawType = (
+    complaint?.type ||
+    target?.type ||
+    secondary?.type ||
+    ""
+  ).toString().trim().toUpperCase();
+
+  if (rawType === "CSR" || rawType.includes("CSR")) {
+    caseType = "CSR";
+  } else if (rawType === "FIR" || rawType.includes("FIR")) {
+    caseType = "FIR";
+  } else if (incident?.category && incident.category.toUpperCase().includes("CSR")) {
+    caseType = "CSR";
+  } else if (complaint?.category && complaint.category.toUpperCase().includes("CSR")) {
+    caseType = "CSR";
+  } else if (incident?.firNumber) {
+    caseType = "FIR";
+  } else if (complaint?.id && /\bcsr\b/i.test(complaint.id)) {
+    caseType = "CSR";
+  } else if (complaint?.id && /\bfir\b/i.test(complaint.id)) {
+    caseType = "FIR";
+  } else {
+    caseType = "FIR";
+  }
+
+  // Calculate official reference / display ID (e.g., "28/09 fir" or "23/09 csr" or "FIR-2026-A8F2-9012")
   let displayId = "CASE-RECORD";
   if (complaint) {
-    displayId = formatCaseId(complaint);
+    displayId = formatCaseId(complaint, caseType);
   } else if (incident?.firNumber) {
     displayId = incident.firNumber;
   } else if (complaint?.id) {
     displayId = String(complaint.id);
+  } else if (target?.id) {
+    displayId = String(target.id);
+  }
+
+  // 2. Guarantee alignment with displayId suffix (e.g. "28/09 fir" vs "23/09 csr")
+  if (/\bfir\b/i.test(displayId) && !/\bcsr\b/i.test(displayId)) {
+    caseType = "FIR";
+  } else if (/\bcsr\b/i.test(displayId) && !/\bfir\b/i.test(displayId)) {
+    caseType = "CSR";
   }
 
   const doc = new jsPDF();
