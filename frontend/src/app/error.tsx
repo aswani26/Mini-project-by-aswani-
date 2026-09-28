@@ -12,8 +12,18 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   useEffect(() => {
+    // If the error is a harmless AbortError (e.g. cancelled fetch on navigation or Strict Mode remount), auto-reset
+    if (
+      error?.name === "AbortError" ||
+      String(error?.message || "").toLowerCase().includes("aborted") ||
+      String(error?.message || "").toLowerCase().includes("signal is aborted")
+    ) {
+      console.warn("Harmless AbortError caught by boundary, automatically resetting.");
+      reset();
+      return;
+    }
     console.error("App error encountered:", error);
-  }, [error]);
+  }, [error, reset]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-6 text-slate-900 dark:text-slate-100">

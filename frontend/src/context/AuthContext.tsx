@@ -285,10 +285,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const msg = String(event.message || "").toLowerCase();
         const filename = String(event.filename || "").toLowerCase();
         const errorStack = String(event.error?.stack || "").toLowerCase();
+        const errorName = String(event.error?.name || "").toLowerCase();
 
         if (
-          msg.includes("failed to fetch") ||
+          errorName === "aborterror" ||
+          msg.includes("aborterror") ||
+          msg.includes("signal is aborted") ||
           msg.includes("aborted") ||
+          msg.includes("failed to fetch") ||
           msg.includes("network") ||
           msg.includes("database is closing") ||
           msg.includes("closing/hidden") ||

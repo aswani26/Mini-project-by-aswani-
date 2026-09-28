@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
@@ -10,6 +11,16 @@ export default function GlobalErrorRoot({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    if (
+      error?.name === "AbortError" ||
+      String(error?.message || "").toLowerCase().includes("aborted") ||
+      String(error?.message || "").toLowerCase().includes("signal is aborted")
+    ) {
+      console.warn("Global harmless AbortError, automatically resetting boundary.");
+      reset();
+    }
+  }, [error, reset]);
   return (
     <html lang="en">
       <body className="min-h-screen flex items-center justify-center bg-slate-950 p-6 text-white antialiased">

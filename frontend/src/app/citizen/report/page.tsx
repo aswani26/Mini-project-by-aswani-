@@ -207,41 +207,58 @@ function ReportIncidentContent() {
             uploadData.append("files", file);
           });
 
-          // Fast bounded fetch with 3.5s timeout
+          // Bounded fetch with generous 60s timeout for local file uploads
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 3500);
+          const timer = setTimeout(() => {
+            try {
+              controller.abort(new Error("Evidence upload timeout after 60s"));
+            } catch {
+              controller.abort();
+            }
+          }, 60000);
 
-          const uploadRes = await fetch("/api/evidence/upload", {
-            method: "POST",
-            body: uploadData,
-            signal: controller.signal,
-          });
-          clearTimeout(timer);
-
-          let result: any = null;
           try {
-            const text = await uploadRes.text();
-            result = JSON.parse(text);
-          } catch (e) {}
+            const uploadRes = await fetch("/api/evidence/upload", {
+              method: "POST",
+              body: uploadData,
+              signal: controller.signal,
+            });
 
-          if (uploadRes.ok && result?.success && Array.isArray(result.evidence)) {
-            uploadedEvidence = result.evidence;
-            toast.success(`${uploadedEvidence.length} media file(s) saved to project local storage successfully.`);
-          } else {
-            console.warn("Evidence upload notice:", result?.message || uploadRes.status);
-            // Resilient fallback: preserve media in local session so complaint is never blocked
-            uploadedEvidence = selectedFiles.map((file, idx) => ({
-              id: `ev_local_${Date.now()}_${idx}`,
-              fileName: file.name,
-              fileType: file.type || "application/octet-stream",
-              filePath: URL.createObjectURL(file),
-              fileSize: file.size,
-              uploadedAt: new Date().toISOString(),
-            }));
-            toast.info("Media attached in local session mode.");
+            let result: any = null;
+            try {
+              const text = await uploadRes.text();
+              result = JSON.parse(text);
+            } catch (e) {}
+
+            if (uploadRes.ok && result?.success && Array.isArray(result.evidence)) {
+              uploadedEvidence = result.evidence;
+              toast.success(`${uploadedEvidence.length} media file(s) saved to project local storage successfully.`);
+            } else {
+              console.warn("Evidence upload notice:", result?.message || uploadRes.status);
+              // Resilient fallback: preserve media in local session so complaint is never blocked
+              uploadedEvidence = selectedFiles.map((file, idx) => ({
+                id: `ev_local_${Date.now()}_${idx}`,
+                fileName: file.name,
+                fileType: file.type || "application/octet-stream",
+                filePath: URL.createObjectURL(file),
+                fileSize: file.size,
+                uploadedAt: new Date().toISOString(),
+              }));
+              toast.info("Media attached in local session mode.");
+            }
+          } finally {
+            clearTimeout(timer);
           }
         } catch (err: any) {
-          console.warn("Evidence upload fallback active:", err?.message);
+          if (
+            err?.name === "AbortError" ||
+            String(err?.message || "").toLowerCase().includes("aborted") ||
+            String(err?.message || "").toLowerCase().includes("signal is aborted")
+          ) {
+            console.warn("Evidence upload cancelled/timed out, active fallback mode engaged.");
+          } else {
+            console.warn("Evidence upload fallback active:", err?.message);
+          }
           // Fallback so the citizen is NEVER blocked from completing their report
           uploadedEvidence = selectedFiles.map((file, idx) => ({
             id: `ev_local_${Date.now()}_${idx}`,
