@@ -1,0 +1,57 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+.pnp
+.pnp.js
+
+# Testing
+/coverage
+
+# Next.js build output
+.next/
+frontend/.next/
+out/
+build/
+dist/
+
+# TypeScript cache
+*.tsbuildinfo
+frontend/tsconfig.tsbuildinfo
+
+# Environment variables & secrets (CRITICAL: Do not commit)
+.env
+.env*.local
+*.env.local
+frontend/.env.local
+frontend/.env*.local
+*.pem
+*.key
+serviceAccountKey*.json
+
+# User uploaded media & documents
+evidence/
+kyc_documents/
+
+# Local backups
+backup/
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# Operating System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE & Editor settings
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

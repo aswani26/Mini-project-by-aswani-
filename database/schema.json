@@ -1,0 +1,160 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CrimeAssistDatabaseSchema",
+  "description": "Firestore database schema definitions for Crime Assist Platform",
+  "collections": {
+    "users": {
+      "documentId": "Firebase Auth UID",
+      "fields": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["citizen", "police", "admin"] },
+        "phone": { "type": "string" },
+        "age": { "type": "number" },
+        "gender": { "type": "string" },
+        "bloodGroup": { "type": "string" },
+        "address": { "type": "string" },
+        "emergencyContactName": { "type": "string" },
+        "emergencyContactPhone": { "type": "string" },
+        "kycDocumentUrl": { "type": "string" },
+        "badgeNumber": { "type": "string" },
+        "rank": { "type": "string" },
+        "stationName": { "type": "string" },
+        "stationAddress": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      }
+    },
+    "complaints": {
+      "documentId": "Auto-generated",
+      "fields": {
+        "citizenId": { "type": "string" },
+        "type": { "type": "string", "enum": ["CSR", "FIR"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "location": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "In Progress", "Investigating", "Resolved", "Closed"] },
+        "priority": { "type": "string" },
+        "category": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "assignedOfficerId": { "type": "string" },
+        "assignedOfficerName": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "isBroadcasted": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      }
+    },
+    "incidents": {
+      "documentId": "Auto-generated",
+      "fields": {
+        "firNumber": { "type": "string" },
+        "complainantId": { "type": "string" },
+        "incidentDate": { "type": "string" },
+        "incidentTime": { "type": "string" },
+        "location": { "type": "string" },
+        "policeStation": { "type": "string" },
+        "district": { "type": "string" },
+        "state": { "type": "string" },
+        "description": { "type": "string" },
+        "accusedDetails": { "type": "string" },
+        "unknownAccusedDetails": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "offences": {
+      "documentId": "Auto-generated",
+      "fields": {
+        "firNumber": { "type": "string" },
+        "category": { "type": "string" },
+        "offenceType": { "type": "string" },
+        "crimeDescription": { "type": "string" },
+        "lossAmount": { "type": "string" },
+        "injuryDetails": { "type": "string" },
+        "threatDetails": { "type": "string" }
+      }
+    },
+    "evidence": {
+      "documentId": "Auto-generated",
+      "fields": {
+        "firNumber": { "type": "string" },
+        "fileName": { "type": "string" },
+        "fileType": { "type": "string" },
+        "fileURL": { "type": "string" },
+        "uploadedBy": { "type": "string" },
+        "uploadedDate": { "type": "string" }
+      }
+    },
+    "witnesses": {
+      "documentId": "Auto-generated",
+      "fields": {
+        "firNumber": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "statement": { "type": "string" }
+      }
+    },
+    "statements": {
+      "documentId": "Auto-generated",
+      "fields": {
+        "firNumber": { "type": "string" },
+        "statementText": { "type": "string" },
+        "date": { "type": "string" },
+        "verificationStatus": { "type": "string" }
+      }
+    },
+    "officer_reviews": {
+      "documentId": "Auto-generated",
+      "fields": {
+        "firNumber": { "type": "string" },
+        "officerId": { "type": "string" },
+        "officerName": { "type": "string" },
+        "status": { "type": "string" },
+        "reviewNotes": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "isBroadcasted": { "type": "boolean" },
+        "updatedAt": { "type": "string" }
+      }
+    },
+    "sos_alerts": {
+      "documentId": "Auto-generated",
+      "fields": {
+        "citizenId": { "type": "string" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" }
+          }
+        },
+        "status": { "type": "string", "enum": ["Active", "Resolved"] },
+        "timestamp": { "type": "string" },
+        "resolvedBy": { "type": "string" },
+        "resolvedAt": { "type": "string" }
+      }
+    },
+    "case_logs": {
+      "documentId": "Auto-generated",
+      "fields": {
+        "complaintId": { "type": "string" },
+        "text": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorRole": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "isPublic": { "type": "boolean" }
+      }
+    },
+    "categories": {
+      "documentId": "Auto-generated",
+      "fields": {
+        "name": { "type": "string" },
+        "createdAt": { "type": "string" }
+      }
+    }
+  }
+}

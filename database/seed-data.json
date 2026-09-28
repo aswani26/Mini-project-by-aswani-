@@ -1,0 +1,55 @@
+{
+  "users": [],
+  "categories": [
+    { "name": "Theft & Burglary" },
+    { "name": "Physical Assault" },
+    { "name": "Cybercrime & Online Fraud" },
+    { "name": "Harassment & Stalking" },
+    { "name": "Vehicle Theft" },
+    { "name": "Robbery & Extortion" },
+    { "name": "Missing Person" },
+    { "name": "Vandalism" }
+  ],
+  "departments": [
+    { "name": "Central Police Station" },
+    { "name": "North Suburban Police Station" },
+    { "name": "South Harbor Police Station" },
+    { "name": "Cyber Crime Special Cell" },
+    { "name": "Traffic & Patrol Division" }
+  ],
+  "incidents": [
+    {
+      "id": "inc_demo_101",
+      "firNumber": "FIR-2026-A8F2-9012",
+      "complainantId": "citizen_demo_uid",
+      "incidentDate": "2026-08-09",
+      "incidentTime": "21:30",
+      "location": "Near Central Metro Station Exit 2",
+      "policeStation": "Central Town Police Station",
+      "district": "Central",
+      "state": "Kerala",
+      "description": "Two individuals on a motorcycle snatched my briefcase containing laptop and cash while returning from office.",
+      "accusedDetails": "Two males, dark helmets, black sports bike without registration plate.",
+      "category": "Theft & Burglary",
+      "createdAt": "2026-08-09T22:00:00.000Z"
+    }
+  ],
+  "complaints": [
+    {
+      "id": "cmp_demo_201",
+      "citizenId": "citizen_demo_uid",
+      "type": "FIR",
+      "title": "Snatching Incident at Metro Exit",
+      "description": "Two individuals on a motorcycle snatched my briefcase containing laptop and cash while returning from office.",
+      "location": "Near Central Metro Station Exit 2",
+      "status": "Investigating",
+      "priority": "High",
+      "category": "Theft & Burglary",
+      "assignedOfficerId": "officer_demo_uid",
+      "assignedOfficerName": "Insp. Vikram Sharma",
+      "isVerified": true,
+      "isBroadcasted": true,
+      "createdAt": "2026-08-09T22:00:00.000Z"
+    }
+  ]
+}

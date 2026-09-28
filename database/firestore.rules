@@ -1,0 +1,138 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // =========================================================================
+    // HELPER FUNCTIONS FOR ROLE-BASED ACCESS CONTROL (RBAC)
+    // =========================================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasCustomRole(targetRole) {
+      return isAuthenticated() && request.auth.token.role == targetRole;
+    }
+
+    function getFirestoreRole() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+        : 'citizen';
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (hasCustomRole('admin') || getFirestoreRole() == 'admin');
+    }
+
+    function isPolice() {
+      return isAuthenticated() && (hasCustomRole('police') || getFirestoreRole() == 'police');
+    }
+
+    function isPoliceOrAdmin() {
+      return isAdmin() || isPolice();
+    }
+
+    // =========================================================================
+    // USERS COLLECTION (Profile & KYC)
+    // Users cannot modify their own 'role' field (prevents privilege escalation)
+    // =========================================================================
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      // Allow self-registration only as citizen (admins can create any role)
+      allow create: if isAuthenticated() && isOwner(userId) && (
+        !('role' in request.resource.data) ||
+        request.resource.data.role == 'citizen' ||
+        isAdmin()
+      );
+      // Owner can update personal profile, but cannot change their own 'role'
+      allow update: if isAuthenticated() && (
+        isAdmin() ||
+        (isOwner(userId) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role'])))
+      );
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // COMPLAINTS (CSR & Online FIR Cases)
+    // =========================================================================
+    match /complaints/{complaintId} {
+      allow read: if isAuthenticated() && (
+        resource.data.citizenId == request.auth.uid ||
+        isPoliceOrAdmin() ||
+        resource.data.isBroadcasted == true
+      );
+      allow create: if isAuthenticated() && (
+        request.resource.data.citizenId == request.auth.uid ||
+        isPoliceOrAdmin()
+      );
+      allow update: if isPoliceOrAdmin() || (
+        isAuthenticated() &&
+        resource.data.citizenId == request.auth.uid &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'status',
+          'assignedOfficerId',
+          'assignedOfficerName',
+          'isVerified',
+          'isBroadcasted'
+        ])
+      );
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // FIR INCIDENTS COLLECTION
+    // =========================================================================
+    match /incidents/{incidentId} {
+      allow read: if isAuthenticated() && (
+        resource.data.complainantId == request.auth.uid ||
+        isPoliceOrAdmin()
+      );
+      allow create: if isAuthenticated() && (
+        request.resource.data.complainantId == request.auth.uid ||
+        isPoliceOrAdmin()
+      );
+      allow update, delete: if isPoliceOrAdmin();
+    }
+
+    // =========================================================================
+    // SUPPORTING SUB-COLLECTIONS & EVIDENCE
+    // =========================================================================
+    match /offences/{id} { allow read, write: if isAuthenticated(); }
+    match /evidence/{id} { allow read, write: if isAuthenticated(); }
+    match /witnesses/{id} { allow read, write: if isAuthenticated(); }
+    match /statements/{id} { allow read, write: if isAuthenticated(); }
+    
+    match /officer_reviews/{id} { 
+      allow read: if isAuthenticated();
+      allow write: if isPoliceOrAdmin();
+    }
+
+    // =========================================================================
+    // EMERGENCY SOS ALERTS
+    // =========================================================================
+    match /sos_alerts/{alertId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && request.resource.data.citizenId == request.auth.uid;
+      allow update, delete: if isPoliceOrAdmin();
+    }
+
+    // =========================================================================
+    // OFFICIAL CASE TIMELINE LOGS
+    // =========================================================================
+    match /case_logs/{logId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isPoliceOrAdmin();
+    }
+
+    // =========================================================================
+    // SYSTEM TAXONOMIES (Crime Categories, Police Departments, Jurisdictions)
+    // =========================================================================
+    match /categories/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /departments/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /areas/{id} { allow read: if true; allow write: if isAdmin(); }
+  }
+}
+
