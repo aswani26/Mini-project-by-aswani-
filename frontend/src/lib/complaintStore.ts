@@ -356,3 +356,30 @@ export function generateCaseId(type: "FIR" | "CSR" | string = "FIR", date: Date 
   const randomSuffix = Math.floor(1000 + Math.random() * 9000);
   return `${dd}-${mm}_${t}_${randomSuffix}`;
 }
+
+/**
+ * Formats a short, user-friendly Citizen Registration ID:
+ * First 3 characters of name (uppercase) + login/registration date (DDMM)
+ * E.g., for user "sruthi" on 29/09 -> "SRU-2909"
+ */
+export function formatUserRegId(
+  name?: string | null,
+  loginDate?: string | Date | null
+): string {
+  const cleanName = (name || "CITIZEN").replace(/[^a-zA-Z0-9]/g, "").trim();
+  const prefix = (cleanName.slice(0, 3) || "CIT").toUpperCase().padEnd(3, "X");
+
+  let d = new Date();
+  if (loginDate) {
+    const parsed = new Date(loginDate);
+    if (!isNaN(parsed.getTime())) {
+      d = parsed;
+    }
+  }
+
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+
+  return `${prefix}-${dd}${mm}`;
+}
+

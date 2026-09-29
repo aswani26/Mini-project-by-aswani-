@@ -42,7 +42,7 @@ import { useAuth } from "@/context/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { UserProfile, SOSAlert, Complaint } from "@/types";
 import { addGlobalSOSAlert, getGlobalSOSAlerts } from "@/lib/sosStore";
-import { getGlobalComplaints, formatCaseId } from "@/lib/complaintStore";
+import { getGlobalComplaints, formatCaseId, formatUserRegId } from "@/lib/complaintStore";
 
 
 export default function CitizenDashboard() {
@@ -807,11 +807,15 @@ function CitizenDashboardContent() {
 
   const displayName = profile?.name?.trim() || user.displayName?.trim() || user.email?.split("@")[0] || "Valued Citizen";
   const displayUid = profile?.uid || user.uid;
+  const displayRegId = formatUserRegId(
+    displayName,
+    user?.metadata?.lastSignInTime || profile?.updatedAt || profile?.createdAt
+  );
 
   const handleCopyUid = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(displayUid);
-      toast.success("User ID copied to clipboard!");
+      navigator.clipboard.writeText(displayRegId);
+      toast.success(`User Reg ID (${displayRegId}) copied to clipboard!`);
     }
   };
 
@@ -895,11 +899,11 @@ function CitizenDashboardContent() {
 
                     <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900/60 font-semibold text-red-700 dark:text-red-300">
                       <BadgeCheck className="w-4 h-4 text-red-600 dark:text-red-400" />
-                      <span>User ID / Reg ID: <strong className="font-mono text-red-600 dark:text-red-400 font-extrabold tracking-wider">{displayUid}</strong></span>
+                      <span>User ID / Reg ID: <strong className="font-mono text-red-600 dark:text-red-400 font-extrabold tracking-wider">{displayRegId}</strong></span>
                       <button
                         type="button"
                         onClick={handleCopyUid}
-                        title="Copy User ID"
+                        title={`Copy User ID (${displayRegId})`}
                         className="ml-1 text-slate-400 hover:text-red-600 dark:hover:text-red-400 focus:outline-none"
                       >
                         <Copy className="w-3.5 h-3.5" />
@@ -1277,7 +1281,7 @@ function CitizenDashboardContent() {
                       {displayName}
                     </h2>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                      <span>User ID (UID): <strong className="font-mono text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/60 px-2 py-0.5 rounded border border-red-200 dark:border-red-900/60 font-bold">{displayUid}</strong></span>
+                      <span>User ID / Reg ID: <strong className="font-mono text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/60 px-2 py-0.5 rounded border border-red-200 dark:border-red-900/60 font-bold">{displayRegId}</strong></span>
                       <span>•</span>
                       <span>Role: <strong className="uppercase font-bold text-slate-700 dark:text-slate-300">{profile?.role || "Citizen"}</strong></span>
                     </div>
@@ -1291,7 +1295,7 @@ function CitizenDashboardContent() {
                     className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center space-x-1.5 transition-colors"
                   >
                     <Copy className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
-                    <span>Copy User ID</span>
+                    <span>Copy Reg ID</span>
                   </button>
                 </div>
               </div>
