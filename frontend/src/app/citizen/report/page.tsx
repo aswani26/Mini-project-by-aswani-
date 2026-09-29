@@ -207,21 +207,10 @@ function ReportIncidentContent() {
             uploadData.append("files", file);
           });
 
-          // Bounded fetch with generous 60s timeout for local file uploads
-          const controller = new AbortController();
-          const timer = setTimeout(() => {
-            try {
-              controller.abort(new Error("Evidence upload timeout after 60s"));
-            } catch {
-              controller.abort();
-            }
-          }, 60000);
-
           try {
             const uploadRes = await fetch("/api/evidence/upload", {
               method: "POST",
               body: uploadData,
-              signal: controller.signal,
             });
 
             let result: any = null;
@@ -246,8 +235,6 @@ function ReportIncidentContent() {
               }));
               toast.info("Media attached in local session mode.");
             }
-          } finally {
-            clearTimeout(timer);
           }
         } catch (err: any) {
           if (
