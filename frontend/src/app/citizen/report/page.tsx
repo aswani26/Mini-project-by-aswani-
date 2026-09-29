@@ -207,34 +207,32 @@ function ReportIncidentContent() {
             uploadData.append("files", file);
           });
 
+          const uploadRes = await fetch("/api/evidence/upload", {
+            method: "POST",
+            body: uploadData,
+          });
+
+          let result: any = null;
           try {
-            const uploadRes = await fetch("/api/evidence/upload", {
-              method: "POST",
-              body: uploadData,
-            });
+            const text = await uploadRes.text();
+            result = JSON.parse(text);
+          } catch (e) {}
 
-            let result: any = null;
-            try {
-              const text = await uploadRes.text();
-              result = JSON.parse(text);
-            } catch (e) {}
-
-            if (uploadRes.ok && result?.success && Array.isArray(result.evidence)) {
-              uploadedEvidence = result.evidence;
-              toast.success(`${uploadedEvidence.length} media file(s) saved to project local storage successfully.`);
-            } else {
-              console.warn("Evidence upload notice:", result?.message || uploadRes.status);
-              // Resilient fallback: preserve media in local session so complaint is never blocked
-              uploadedEvidence = selectedFiles.map((file, idx) => ({
-                id: `ev_local_${Date.now()}_${idx}`,
-                fileName: file.name,
-                fileType: file.type || "application/octet-stream",
-                filePath: URL.createObjectURL(file),
-                fileSize: file.size,
-                uploadedAt: new Date().toISOString(),
-              }));
-              toast.info("Media attached in local session mode.");
-            }
+          if (uploadRes.ok && result?.success && Array.isArray(result.evidence)) {
+            uploadedEvidence = result.evidence;
+            toast.success(`${uploadedEvidence.length} media file(s) saved to project local storage successfully.`);
+          } else {
+            console.warn("Evidence upload notice:", result?.message || uploadRes.status);
+            // Resilient fallback: preserve media in local session so complaint is never blocked
+            uploadedEvidence = selectedFiles.map((file, idx) => ({
+              id: `ev_local_${Date.now()}_${idx}`,
+              fileName: file.name,
+              fileType: file.type || "application/octet-stream",
+              filePath: URL.createObjectURL(file),
+              fileSize: file.size,
+              uploadedAt: new Date().toISOString(),
+            }));
+            toast.info("Media attached in local session mode.");
           }
         } catch (err: any) {
           if (
